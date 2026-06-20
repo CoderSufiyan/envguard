@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "envproof"
-version = "0.1.0"
+version = "0.2.0"
 description = "Validate environment variables at startup with typed, clear error messages. Zero dependencies."
 readme = "README.md"
 requires-python = ">=3.8"
@@ -30,7 +30,7 @@ Repository = "https://github.com/CoderSufiyan/envguard"
 Issues = "https://github.com/CoderSufiyan/envguard/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["envguard"]
+packages = ["envproof"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

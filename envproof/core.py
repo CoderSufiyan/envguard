@@ -4,11 +4,11 @@ from typing import Any, get_type_hints
 _MISSING = object()
 
 
-class EnvGuardError(Exception):
+class EnvProofError(Exception):
     pass
 
 
-class EnvGuard:
+class EnvProof:
     """
     Subclass this and declare your env vars as type-annotated class attributes.
 
@@ -54,7 +54,7 @@ class EnvGuard:
                 errors.append(f"  - {name}: expected {type_name}, got '{raw}'")
 
         if errors:
-            raise EnvGuardError("\n" + "\n".join(errors))
+            raise EnvProofError("\n" + "\n".join(errors))
 
 
 def _coerce(value: str, type_: type) -> Any:
@@ -77,7 +77,7 @@ def guard(**schema) -> Any:
         print(env.DATABASE_URL)
     """
 
-    class _Env(EnvGuard):
+    class _Env(EnvProof):
         pass
 
     _Env.__annotations__ = schema

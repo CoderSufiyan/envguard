@@ -1,6 +1,6 @@
 import os
 import pytest
-from envguard import EnvGuard, EnvGuardError, guard
+from envproof import EnvProof, EnvProofError, guard
 
 
 def set_env(**kwargs):
@@ -13,13 +13,13 @@ def clear_env(*keys):
         os.environ.pop(k, None)
 
 
-# --- EnvGuard subclass style ---
+# --- EnvProof subclass style ---
 
 class TestRequired:
     def test_loads_required_str(self):
         set_env(APP_NAME="myapp")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             APP_NAME: str
 
         env = Env()
@@ -29,7 +29,7 @@ class TestRequired:
     def test_loads_required_int(self):
         set_env(PORT="9000")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             PORT: int
 
         env = Env()
@@ -39,7 +39,7 @@ class TestRequired:
     def test_loads_required_float(self):
         set_env(RATE="3.14")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             RATE: float
 
         env = Env()
@@ -49,10 +49,10 @@ class TestRequired:
     def test_raises_on_missing_required(self):
         clear_env("DATABASE_URL")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             DATABASE_URL: str
 
-        with pytest.raises(EnvGuardError) as exc:
+        with pytest.raises(EnvProofError) as exc:
             Env()
         assert "DATABASE_URL" in str(exc.value)
         assert "Missing" in str(exc.value)
@@ -60,11 +60,11 @@ class TestRequired:
     def test_raises_on_multiple_missing(self):
         clear_env("DB_URL", "API_KEY")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             DB_URL: str
             API_KEY: str
 
-        with pytest.raises(EnvGuardError) as exc:
+        with pytest.raises(EnvProofError) as exc:
             Env()
         assert "DB_URL" in str(exc.value)
         assert "API_KEY" in str(exc.value)
@@ -74,7 +74,7 @@ class TestOptional:
     def test_uses_default_when_not_set(self):
         clear_env("PORT")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             PORT: int = 8080
 
         env = Env()
@@ -83,7 +83,7 @@ class TestOptional:
     def test_overrides_default_when_set(self):
         set_env(PORT="9000")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             PORT: int = 8080
 
         env = Env()
@@ -93,7 +93,7 @@ class TestOptional:
     def test_optional_str_default(self):
         clear_env("LOG_LEVEL")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             LOG_LEVEL: str = "INFO"
 
         env = Env()
@@ -105,7 +105,7 @@ class TestBoolCoercion:
     def test_truthy_values(self, value):
         set_env(DEBUG=value)
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             DEBUG: bool
 
         assert Env().DEBUG is True
@@ -115,7 +115,7 @@ class TestBoolCoercion:
     def test_falsy_values(self, value):
         set_env(DEBUG=value)
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             DEBUG: bool
 
         assert Env().DEBUG is False
@@ -124,10 +124,10 @@ class TestBoolCoercion:
     def test_invalid_bool_raises(self):
         set_env(DEBUG="maybe")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             DEBUG: bool
 
-        with pytest.raises(EnvGuardError) as exc:
+        with pytest.raises(EnvProofError) as exc:
             Env()
         assert "DEBUG" in str(exc.value)
         clear_env("DEBUG")
@@ -137,7 +137,7 @@ class TestListCoercion:
     def test_comma_separated_list(self):
         set_env(ALLOWED_HOSTS="localhost,example.com,api.example.com")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             ALLOWED_HOSTS: list
 
         env = Env()
@@ -147,7 +147,7 @@ class TestListCoercion:
     def test_list_strips_whitespace(self):
         set_env(HOSTS=" a , b , c ")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             HOSTS: list
 
         env = Env()
@@ -159,10 +159,10 @@ class TestInvalidType:
     def test_invalid_int_raises(self):
         set_env(PORT="not-a-number")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             PORT: int
 
-        with pytest.raises(EnvGuardError) as exc:
+        with pytest.raises(EnvProofError) as exc:
             Env()
         assert "PORT" in str(exc.value)
         assert "int" in str(exc.value)
@@ -171,11 +171,11 @@ class TestInvalidType:
     def test_reports_all_invalid_at_once(self):
         set_env(PORT="bad", WORKERS="also-bad")
 
-        class Env(EnvGuard):
+        class Env(EnvProof):
             PORT: int
             WORKERS: int
 
-        with pytest.raises(EnvGuardError) as exc:
+        with pytest.raises(EnvProofError) as exc:
             Env()
         assert "PORT" in str(exc.value)
         assert "WORKERS" in str(exc.value)
@@ -193,7 +193,7 @@ class TestGuard:
 
     def test_guard_raises_on_missing(self):
         clear_env("SECRET_KEY")
-        with pytest.raises(EnvGuardError):
+        with pytest.raises(EnvProofError):
             guard(SECRET_KEY=str)
 
     def test_guard_int(self):
