@@ -5,8 +5,8 @@ Thanks for taking the time to contribute!
 ## Getting started
 
 ```bash
-git clone https://github.com/CoderSufiyan/envguard.git
-cd envguard
+git clone https://github.com/CoderSufiyan/envproof.git
+cd envproof
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -43,6 +43,6 @@ All tests must pass before submitting a PR.
 
 ## Code style
 
-- No external dependencies in `envguard/` — keep it zero-dep
+- No external dependencies in `envproof/` — keep it zero-dep
 - One function does one thing
 - Clear variable names over comments

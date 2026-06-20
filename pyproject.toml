@@ -25,9 +25,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/CoderSufiyan/envguard"
-Repository = "https://github.com/CoderSufiyan/envguard"
-Issues = "https://github.com/CoderSufiyan/envguard/issues"
+Homepage = "https://github.com/CoderSufiyan/envproof"
+Repository = "https://github.com/CoderSufiyan/envproof"
+Issues = "https://github.com/CoderSufiyan/envproof/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["envproof"]
